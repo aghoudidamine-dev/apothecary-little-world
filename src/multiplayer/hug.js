@@ -2,6 +2,7 @@ import { isBlockedBox } from '../world/collision.js';
 import { CHARACTER_LABEL, OTHER_CHARACTER } from './areaSync.js';
 import { makeHugPair, makeBedHug } from '../art/hugArt.js';
 import { BED_RECT } from '../world/homeMap.js';
+import { audio } from '../audio/audio.js';
 
 const HUG_DIST = 30;     // how close you must be to ask for a hug
 const ASK_RANGE = 60;    // a request is ignored if the other player is farther than this
@@ -109,6 +110,7 @@ export class HugController {
     }
     this.sway = sc.tweens.add({ targets: this.image, y: this.image.y - 1, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     this.setState('hugging', id);
+    audio.sfx('hug');
     me.setHidden(true); r.char.setHidden(true);
     me.setHugging(true); r.char.setHugging(true);
     this.hud.toast(this.mode === 'bed' ? `Cuddling with ${this.name()}` : `Hugging ${this.name()}  -  walk away to let go`);

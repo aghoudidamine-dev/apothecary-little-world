@@ -1,3 +1,4 @@
+import { audio } from '../audio/audio.js';
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /** Which way `a` should face to look at `b`. */
@@ -37,6 +38,7 @@ export function playGiftToss(scene, fromChar, toChar, kind = 'flower') {
     onComplete: () => {
       icon.destroy();
       toChar.showGift(kind);
+      audio.sfx('chime');
     },
   });
 }

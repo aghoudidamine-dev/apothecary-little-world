@@ -11,6 +11,8 @@ import { playGiftToss, facingToward } from '../entities/gifts.js';
 import { outfitKey } from '../art/characters.js';
 import { AreaSync, CHARACTER_LABEL } from '../multiplayer/areaSync.js';
 import { HugController } from '../multiplayer/hug.js';
+import { audio } from '../audio/audio.js';
+import { StepSounds } from '../audio/steps.js';
 
 const SPEED = 72;            // px per second (16px tiles)
 const INTERACT_DIST = 26;    // how close you must be to an NPC to talk
@@ -30,6 +32,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create() {
+    audio.setMood('world');
     const session = this.registry.get('session');
     const map = this.registry.get('map');
     this.session = session;
@@ -87,12 +90,18 @@ export class GameScene extends Phaser.Scene {
     chat.onSubmit = (text) => {
       this.me.showChat(text);
       chat.addLine(CHARACTER_LABEL[session.character], text);
+      audio.sfx('pop');
       if (session.net) session.net.send({ t: 'chat', text });
     };
     chat.onClose = () => { this.input.keyboard.enabled = true; };
 
     // ---- multiplayer -----------------------------------------------------------
     this.nearNpc = null;
+    // what's underfoot decides the footstep sound: grass, dirt (paths) or stone (plaza, brick, cobble)
+    this.steps = new StepSounds((x, y) => {
+      const k = this.map.ground[Math.floor((y - 1) / TILE) * W + Math.floor(x / TILE)];
+      return k === 0 ? 'grass' : k === 1 ? 'dirt' : 'stone';
+    });
 
     hud.init({
       code: session.code,
@@ -102,7 +111,7 @@ export class GameScene extends Phaser.Scene {
     hud.prompt('');
     this.areaSync = new AreaSync(this, session, 'outside', {
       onPlayerCount: (n) => hud.setPlayers(n),
-      onChat: (label, text) => chat.addLine(label, text),
+      onChat: (label, text) => { chat.addLine(label, text); audio.sfx('pop'); },
     });
     this.hug = new HugController(this, session, this.areaSync, hud, () => dialogue.isOpen || chat.isOpen);
     if (session.net) {
@@ -140,12 +149,14 @@ export class GameScene extends Phaser.Scene {
   // key; each try*() runs in turn and only fires when nothing earlier was near.
   tryEnterPalace() {
     if (!this.nearDoor || dialogue.isOpen || chat.isOpen) return false;
+    audio.sfx('door');
     this.scene.start('Palace', { returnSpawn: PALACE_RETURN });
     return true;
   }
 
   tryEnterHome() {
     if (!this.nearHome || dialogue.isOpen || chat.isOpen) return false;
+    audio.sfx('door');
     this.scene.start('Home', { returnSpawn: HOME_RETURN });
     return true;
   }
@@ -219,6 +230,7 @@ export class GameScene extends Phaser.Scene {
     else if (this.nearPartner || this.hugPartner) hud.prompt((this.nearPartner ? 'E - Give Flower   ' : '') + (this.hugPartner ? 'H - Hug' : ''));
     else hud.prompt('');
 
+    this.steps.update(time, me, moved, this.areaSync.remotes);
     this.areaSync.step(dt);
     this.areaSync.sendState(time);
   }

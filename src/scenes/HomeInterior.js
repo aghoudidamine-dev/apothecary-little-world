@@ -12,6 +12,8 @@ import { dialogue } from '../ui/dialogue.js';
 import { chat } from '../ui/chat.js';
 import { AreaSync, CHARACTER_LABEL } from '../multiplayer/areaSync.js';
 import { HugController } from '../multiplayer/hug.js';
+import { audio } from '../audio/audio.js';
+import { StepSounds } from '../audio/steps.js';
 
 const SPEED = 72;
 const WARDROBE_DIST = 26;
@@ -36,6 +38,7 @@ export class HomeInterior extends Phaser.Scene {
   }
 
   create() {
+    audio.setMood('indoor');
     const session = this.registry.get('session');
     this.session = session;
     const map = buildHomeMap();
@@ -76,15 +79,21 @@ export class HomeInterior extends Phaser.Scene {
     chat.onSubmit = (text) => {
       this.me.showChat(text);
       chat.addLine(CHARACTER_LABEL[session.character], text);
+      audio.sfx('pop');
       if (session.net) session.net.send({ t: 'chat', text });
     };
     chat.onClose = () => { this.input.keyboard.enabled = true; };
 
+    // wood floors, a soft rug muffling the step, and cold stone in the bathroom
+    this.steps = new StepSounds((x, y) => {
+      const k = this.map.ground[Math.floor((y - 1) / 16) * this.map.W + Math.floor(x / 16)];
+      return k === 1 ? 'rug' : (k === 3 || k === 5) ? 'stone' : 'wood';
+    });
     hud.init({ code: session.code, online: !!session.net, onLeave: () => window.location.reload() });
     hud.prompt('');
     this.areaSync = new AreaSync(this, session, 'home', {
       onPlayerCount: (n) => hud.setPlayers(n),
-      onChat: (label, text) => chat.addLine(label, text),
+      onChat: (label, text) => { chat.addLine(label, text); audio.sfx('pop'); },
     });
     this.hug = new HugController(this, session, this.areaSync, hud, () => dialogue.isOpen || chat.isOpen || wardrobeMenu.isOpen);
     if (session.net) {
@@ -107,7 +116,7 @@ export class HomeInterior extends Phaser.Scene {
   tryInteract() {
     if (dialogue.isOpen || chat.isOpen || wardrobeMenu.isOpen) return;
     if (this.me.pose !== 'stand') return this.standUp();
-    if (this.nearDoor) return this.scene.start('Game', { returnSpawn: this.returnSpawn });
+    if (this.nearDoor) { audio.sfx('door'); return this.scene.start('Game', { returnSpawn: this.returnSpawn }); }
     if (this.nearWardrobe) return this.openWardrobe();
     if (this.nearBed) return this.lieDown('sleep', SLEEP_SPOT);
     if (this.nearPool) return this.lieDown('bath', BATH_SEAT);
@@ -123,12 +132,14 @@ export class HomeInterior extends Phaser.Scene {
     const at = spots[this.session.character];
     this.me.setPosition(at.x, at.y);
     this.me.setPose(pose);
+    if (pose === 'bath') audio.sfx('splash');
   }
 
   standUp() {
     if (this.hug.hugging) this.hug.stop(true);
     const c = this.session.character;
     const to = this.me.pose === 'sleep' ? WAKE_SPOT[c] : BATH_EXIT[c];
+    if (this.me.pose === 'bath') audio.sfx('splash');
     this.me.setPose('stand');
     this.me.setPosition(to.x, to.y);
     this.me.setState('down', false);
@@ -145,6 +156,7 @@ export class HomeInterior extends Phaser.Scene {
     if (i === (s.outfitIndex || 0)) return;
     s.outfitIndex = i;
     this.me.setOutfit(outfitKey(s.character, i));
+    audio.sfx('rustle');
     hud.toast('Now wearing: ' + OUTFITS[s.character][i].name);
     setTimeout(() => hud.toast(''), 1800);
     if (s.net) s.net.send({ t: 'outfit', index: i });
@@ -201,6 +213,7 @@ export class HomeInterior extends Phaser.Scene {
     else if (this.nearPartner || this.hugPartner) hud.prompt((this.nearPartner ? 'E - Give Flower   ' : '') + (this.hugPartner ? 'H - Hug' : ''));
     else hud.prompt('');
 
+    this.steps.update(time, me, moved, this.areaSync.remotes);
     this.areaSync.step(dt);
     this.areaSync.sendState(time);
   }

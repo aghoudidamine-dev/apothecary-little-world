@@ -36,3 +36,11 @@ in the same place again. Press E near the door to leave.
 - The bathroom towels, the toilets and the sink are decoration only.
 
 **Hugging:** stand next to the other player and press **H** to ask for a hug. They get "wants a hug! Y = yes, N = no". On yes you both turn to face each other and wrap your arms around each other's backs, with hearts floating up. If both of you press H at the same time it counts as a yes. Walk away (either of you) and the hug lets go for both. If you're both asleep in the bed, **H** asks for a cuddle instead: you lie with your heads together and your arms across each other; E gets you up and ends it. The hug pictures use whatever outfit each of you is wearing. Works outside and in the house.
+
+## Sound
+
+All audio is synthesized in the browser (Web Audio), so there are no sound files.
+- **Music:** a calm D-pentatonic tune on the title screen, a gentle loop outside, and a softer, slower one indoors. It starts on your first click or key press (browsers don't allow sound before that).
+- **Footsteps:** they change with the ground (stone plaza, grass, dirt paths, wooden floor, rug, bathroom stone). You also hear the other player's footsteps, quieter and panned left/right.
+- **Other sounds:** doors, a splash in the bath, a chime for flowers and hugs, a rustle at the wardrobe, a pop for chat messages and a soft tick on menu buttons.
+- **Mute:** the "Sound on/off" button (bottom right) or the **M** key. The choice is remembered.

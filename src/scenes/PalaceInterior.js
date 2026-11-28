@@ -7,6 +7,8 @@ import { hud } from '../ui/hud.js';
 import { dialogue } from '../ui/dialogue.js';
 import { chat } from '../ui/chat.js';
 import { AreaSync, CHARACTER_LABEL } from '../multiplayer/areaSync.js';
+import { audio } from '../audio/audio.js';
+import { StepSounds } from '../audio/steps.js';
 import { outfitKey } from '../art/characters.js';
 
 const SPEED = 72;
@@ -28,6 +30,7 @@ export class PalaceInterior extends Phaser.Scene {
   }
 
   create() {
+    audio.setMood('indoor');
     const session = this.registry.get('session');
     this.session = session;
 
@@ -71,11 +74,12 @@ export class PalaceInterior extends Phaser.Scene {
     };
     chat.onClose = () => { this.input.keyboard.enabled = true; };
 
+    this.steps = new StepSounds((x, y) => (this.map.ground[Math.floor((y - 1) / 16) * this.map.W + Math.floor(x / 16)] === 1 ? 'rug' : 'wood'));
     hud.init({ code: session.code, online: !!session.net, onLeave: () => window.location.reload() });
     hud.prompt('');
     this.areaSync = new AreaSync(this, session, 'palace', {
       onPlayerCount: (n) => hud.setPlayers(n),
-      onChat: (label, text) => chat.addLine(label, text),
+      onChat: (label, text) => { chat.addLine(label, text); audio.sfx('pop'); },
     });
     if (session.net) {
       session.net.on('gift', () => {});
@@ -95,6 +99,7 @@ export class PalaceInterior extends Phaser.Scene {
   }
 
   leave() {
+    audio.sfx('door');
     this.scene.start('Game', { returnSpawn: this.returnSpawn });
   }
 
@@ -128,6 +133,7 @@ export class PalaceInterior extends Phaser.Scene {
     else if (this.nearDoor) hud.prompt('E - Leave');
     else hud.prompt('');
 
+    this.steps.update(time, me, moved, this.areaSync.remotes);
     this.areaSync.step(dt);
     this.areaSync.sendState(time);
   }

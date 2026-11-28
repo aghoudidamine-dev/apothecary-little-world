@@ -317,3 +317,9 @@ input::placeholder { color: #6d5d84; }
 .wardrobe-hint { margin-top: 10px; text-align: center; font-size: 0.8rem; color: #b9a9cf; }
 
 .hud-card.toast { left: 50%; transform: translateX(-50%); top: 10px; border-color: var(--blossom); color: #fff8e6; font-size: 1rem; text-align: center; }
+
+/* ---------- sound ---------- */
+#sound-toggle { position: fixed; right: 10px; bottom: 10px; z-index: 30; font: inherit; font-size: 0.85rem; color: var(--cream); background: rgba(43, 34, 56, 0.9); border: 2px solid var(--gold); padding: 4px 12px; cursor: pointer; }
+#sound-toggle:hover { background: #4d3d65; }
+#sound-hint { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 29; color: #fff8e6; font-style: italic; text-shadow: 1px 1px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink); pointer-events: none; }
+body.playing #sound-hint { display: none; }
