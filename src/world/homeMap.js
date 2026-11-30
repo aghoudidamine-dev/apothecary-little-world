@@ -22,9 +22,14 @@ export const SLEEP_SPOT = { maomao: { x: 109, y: 51 }, jinshi: { x: 131, y: 51 }
 export const WAKE_SPOT = { maomao: { x: 104, y: 78 }, jinshi: { x: 136, y: 78 } };
 export const BATH_SEAT = { maomao: { x: 56, y: 260 }, jinshi: { x: 88, y: 260 } };
 export const BATH_EXIT = { maomao: { x: 56, y: 300 }, jinshi: { x: 88, y: 300 } };
+// the TV corner: a TV on the back wall, a couch facing it; stand below the couch and press E
+export const TV_RECT = { x: 28 * TILE, y: 6 * TILE, w: 3 * TILE, h: TILE };   // the couch
+export const TV_SEAT = { maomao: { x: 28 * TILE + 9, y: 6 * TILE - 2 }, jinshi: { x: 30 * TILE + 7, y: 6 * TILE - 2 } };
+export const TV_EXIT = { maomao: { x: 28 * TILE + 10, y: 8 * TILE + 4 }, jinshi: { x: 30 * TILE + 6, y: 8 * TILE + 4 } };
+export const TV_SCREEN = { x: 28 * TILE + 6, y: 3 * TILE - 40 + 2, w: 36, h: 18 }; // the picture, top-left (matches the TV sprite)
 // spots inside each side room (used by the world check to prove they're reachable)
 export const ROOM_SPOTS = {
-  bedroom: { x: 5 * TILE + 8, y: 7 * TILE },
+  bedroom: { x: 3 * TILE + 8, y: 7 * TILE },
   bathroom: { x: 7 * TILE + 8, y: 15 * TILE },
   toilet: { x: 30 * TILE + 8, y: 17 * TILE + 8 },
 };
@@ -66,14 +71,14 @@ export function buildHomeMap() {
   kind(1, 11, 8, 10, FLOOR.STONE); kind(9, 15, 1, 2, FLOOR.STONE);
   kind(2, 13, 5, 5, FLOOR.WATER); block(2, 13, 5, 5);             // the bath pool
   kind(3, 5, 5, 4, FLOOR.RUG);                                     // bedroom rug
-  kind(13, 6, 13, 9, FLOOR.RUG);                                   // living room rug
+  kind(12, 6, 13, 9, FLOOR.RUG);                                   // living room rug (centred on the tea table)
 
   // ---- bedroom (top-left) ----
   add('stove', 2, 2, 2, 1);
   add('wardrobe', 4, 2, 2, 1);
   add('bed', 6, 2, 3, 2);
   add('chest', 1, 8, 2, 1);
-  add('cushion', 4, 6);
+  add('cushion', 5, 6);
   add('lantern', 1, 4); add('plant', 8, 9);
 
   // ---- living room ----
@@ -84,7 +89,12 @@ export function buildHomeMap() {
   add('bookshelf', 24, 2, 2, 1);
   add('table', 17, 9, 3, 2);
   add('cushion', 16, 11); add('cushion', 20, 11); add('cushion', 18, 12);
-  add('lantern', 10, 4); add('lantern', 27, 5);
+  add('lantern', 10, 4); add('lantern', 32, 6);
+
+  // ---- the TV corner ----
+  add('tv', 28, 2, 3, 1);
+  add('couch', 28, 6, 3, 1);
+  add('cushion', 27, 9);
   add('plant', 32, 2); add('plant', 32, 11); add('plant', 10, 20); add('plant', 26, 20);
 
   // ---- bathroom (bottom-left) ----

@@ -3,7 +3,6 @@
 // one atlas so Phaser can draw them cheaply.
 import { makeCanvas, rect, px, disc, ellipse, rng, outline } from './canvas.js';
 import { TILE, W, H, G } from '../world/mapData.js';
-import { FLOOR } from '../world/interiorMap.js';
 
 // ============================================================ ground =========
 const GRASS = ['#78b759', '#75b457', '#7bba5b'];
@@ -145,7 +144,7 @@ function newSprite(w, h) {
 
 function drawTree({ base, light, high, dark, trunk = '#7b4a2c', trunkLight = '#966137', trunkDark = '#5f3820', variant = 0, petals = null }) {
   const { canvas, ctx } = newSprite(32, 48);
-  ellipse(ctx, 16, 45, 11, 3, 'rgba(30,40,20,0.22)');
+  ellipse(ctx, 15.5, 45, 11, 2, 'rgba(30,40,20,0.22)');
   rect(ctx, 13, 30, 6, 16, trunk); rect(ctx, 13, 30, 2, 16, trunkLight); rect(ctx, 17, 30, 2, 16, trunkDark);
   rect(ctx, 11, 44, 3, 2, trunk); rect(ctx, 18, 44, 3, 2, trunk);
   const shapes = [
@@ -182,13 +181,13 @@ function drawRock() {
 
 function drawLantern() {
   const { canvas, ctx } = newSprite(16, 32);
-  ellipse(ctx, 8, 30, 6, 2, 'rgba(30,20,30,0.22)');
+  ellipse(ctx, 7.5, 30, 6, 1, 'rgba(30,20,30,0.22)');
   rect(ctx, 7, 12, 2, 18, '#5a3a2a'); rect(ctx, 7, 12, 1, 18, '#7a5238');
-  rect(ctx, 5, 28, 6, 3, '#3f2a20'); rect(ctx, 4, 30, 8, 2, '#5a3a2a');
+  rect(ctx, 5, 28, 6, 2, '#3f2a20'); rect(ctx, 4, 30, 8, 2, '#5a3a2a');
   rect(ctx, 5, 12, 6, 2, '#e2b43c');
-  ellipse(ctx, 8, 7, 5, 6, '#c9302a'); ellipse(ctx, 8, 7, 3, 5, '#ee5540'); ellipse(ctx, 8, 7, 1, 3, '#ffd27a');
-  rect(ctx, 5, 0, 7, 2, '#e2b43c'); rect(ctx, 7, 2, 3, 1, '#e2b43c');
-  rect(ctx, 8, 14, 1, 3, '#e2b43c'); px(ctx, 8, 17, '#c9302a');
+  ellipse(ctx, 7.5, 7, 4, 5, '#c9302a'); ellipse(ctx, 7.5, 7, 2, 4, '#ee5540'); ellipse(ctx, 7.5, 7, 0, 2, '#ffd27a');
+  rect(ctx, 5, 1, 6, 2, '#e2b43c'); rect(ctx, 7, 0, 2, 1, '#e2b43c');
+  rect(ctx, 5, 12, 6, 1, '#a07a24');
   return outline(canvas, DARK);
 }
 
@@ -210,7 +209,7 @@ function drawFence(kind) {
 
 function drawCrate() {
   const { canvas, ctx } = newSprite(16, 16);
-  ellipse(ctx, 8, 14, 7, 2, 'rgba(30,20,20,0.2)');
+  ellipse(ctx, 7.5, 14, 7, 2, 'rgba(30,20,20,0.2)');
   rect(ctx, 1, 3, 14, 12, '#c0904f'); rect(ctx, 1, 3, 14, 2, '#dcae70');
   rect(ctx, 1, 3, 2, 12, '#8a5a2a'); rect(ctx, 13, 3, 2, 12, '#8a5a2a'); rect(ctx, 1, 13, 14, 2, '#8a5a2a');
   for (let i = 0; i < 9; i++) { px(ctx, 3 + i, 5 + i, '#8a5a2a'); px(ctx, 12 - i, 5 + i, '#8a5a2a'); }
@@ -219,11 +218,11 @@ function drawCrate() {
 
 function drawBarrel() {
   const { canvas, ctx } = newSprite(16, 16);
-  ellipse(ctx, 8, 14, 7, 2, 'rgba(30,20,20,0.2)');
+  ellipse(ctx, 7.5, 14, 6, 2, 'rgba(30,20,20,0.2)');
   rect(ctx, 2, 3, 12, 12, '#a86a3c'); rect(ctx, 1, 5, 14, 8, '#a86a3c');
   rect(ctx, 3, 3, 2, 12, '#c98a52'); rect(ctx, 11, 3, 2, 12, '#7a4a26');
   rect(ctx, 1, 5, 14, 2, '#4a3a34'); rect(ctx, 1, 11, 14, 2, '#4a3a34');
-  ellipse(ctx, 8, 3, 5, 2, '#d9a468'); ellipse(ctx, 8, 3, 3, 1, '#8a5a2a');
+  ellipse(ctx, 7.5, 3, 5, 2, '#d9a468'); ellipse(ctx, 7.5, 3, 3, 1, '#8a5a2a');
   return outline(canvas, DARK);
 }
 
@@ -234,10 +233,10 @@ function drawHouse(p) {
   rect(ctx, 8, 73, 96, 7, '#a39a8a'); rect(ctx, 8, 73, 96, 1, '#c8c0b0');
   for (let x = 8; x < 104; x += 12) rect(ctx, x, 74, 1, 6, '#8a8272');
   // timber frame
-  [10, 44, 66, 98].forEach((x) => rect(ctx, x, 46, 4, 28, p.beam));
+  [10, 44, 64, 98].forEach((x) => rect(ctx, x, 46, 4, 28, p.beam));
   rect(ctx, 8, 46, 96, 3, p.beam); rect(ctx, 8, 60, 96, 2, p.beam);
   // door
-  rect(ctx, 48, 55, 16, 25, '#5c2c20'); rect(ctx, 49, 56, 7, 24, '#7d3d2b'); rect(ctx, 57, 56, 6, 24, '#7d3d2b');
+  rect(ctx, 48, 55, 16, 25, '#5c2c20'); rect(ctx, 49, 56, 6, 24, '#7d3d2b'); rect(ctx, 57, 56, 6, 24, '#7d3d2b');
   rect(ctx, 47, 54, 18, 2, '#e2b43c'); px(ctx, 54, 68, '#e2b43c'); px(ctx, 57, 68, '#e2b43c');
   rect(ctx, 46, 78, 20, 2, '#c8c0b0');
   // windows (warm glow) with lattice
@@ -284,7 +283,8 @@ function drawPalace() {
   for (let x = 8; x < 264; x += 16) rect(ctx, x, 154, 1, 22, '#b3ac9b');
   rect(ctx, 8, 164, 256, 1, '#b3ac9b'); rect(ctx, 8, 154, 256, 1, '#e3ddd0');
   for (let i = 0; i < 6; i++) {
-    rect(ctx, 116 - i * 0, 154 + i * 4, 40, 4, i % 2 ? '#c2bba9' : '#e6e0d3');
+    rect(ctx, 116, 154 + i * 4, 40, 4, i % 2 ? '#c2bba9' : '#e6e0d3');
+    rect(ctx, 116, 154 + i * 4, 40, 1, '#f3efe6');
   }
   rect(ctx, 112, 154, 4, 22, '#a9a290'); rect(ctx, 156, 154, 4, 22, '#a9a290');
 
@@ -316,29 +316,29 @@ function drawPalace() {
   rect(ctx, 64, 58, 144, 24, red); rect(ctx, 64, 58, 144, 3, redHi);
   [64, 100, 166, 202].forEach((x) => { rect(ctx, x, 58, 6, 24, redDk); rect(ctx, x - 1, 58, 8, 3, gold); });
   [[74, 22], [176, 22]].forEach(([x]) => { rect(ctx, x, 64, 22, 14, '#3d2a22'); rect(ctx, x + 2, 66, 18, 10, '#f0d898'); rect(ctx, x + 10, 66, 2, 10, '#3d2a22'); rect(ctx, x + 2, 70, 18, 2, '#3d2a22'); });
-  disc(ctx, 136, 69, 7, gold); disc(ctx, 136, 69, 5, redDk); disc(ctx, 136, 69, 2, goldHi);
+  disc(ctx, 135.5, 69, 7, gold); disc(ctx, 135.5, 69, 5, redDk); disc(ctx, 135.5, 69, 2, goldHi);
   // upper roof
   drawRoof(ctx, 34, 237, 26, 61, 52, roof);
   // finial
-  rect(ctx, 134, 8, 4, 14, gold); disc(ctx, 136, 8, 3, goldHi); rect(ctx, 135, 2, 2, 4, gold);
+  rect(ctx, 134, 8, 4, 14, gold); disc(ctx, 135.5, 8, 3, goldHi); rect(ctx, 135, 2, 2, 4, gold);
   return outline(canvas, DARK);
 }
 
 function drawStall(colorA, colorB) {
   const { canvas, ctx } = newSprite(72, 56);
-  ellipse(ctx, 36, 53, 32, 3, 'rgba(30,20,20,0.2)');
+  ellipse(ctx, 35.5, 53, 32, 2, 'rgba(30,20,20,0.2)');
   rect(ctx, 4, 18, 4, 38, '#7a4a2c'); rect(ctx, 64, 18, 4, 38, '#7a4a2c');
   rect(ctx, 6, 38, 60, 18, '#a86a3c');
   for (let x = 6; x < 66; x += 6) rect(ctx, x, 40, 1, 16, '#8a5228');
   rect(ctx, 4, 34, 64, 5, '#c98a52'); rect(ctx, 4, 34, 64, 1, '#e6b07a');
   // goods
   const basket = (x, goods, hi) => { rect(ctx, x, 29, 12, 6, '#c9a35a'); rect(ctx, x, 29, 12, 1, '#e6c880'); rect(ctx, x + 1, 25, 10, 5, goods); rect(ctx, x + 2, 25, 4, 1, hi); };
-  basket(10, '#5fae4d', '#8fd57a'); basket(24, '#d9433b', '#f27a70'); basket(38, '#e8c24a', '#f6e28a'); basket(52, '#a06ac8', '#c99be8');
+  basket(9, '#5fae4d', '#8fd57a'); basket(23, '#d9433b', '#f27a70'); basket(37, '#e8c24a', '#f6e28a'); basket(51, '#a06ac8', '#c99be8');
   // striped awning
   for (let x = 0; x < 72; x += 8) {
     const c = (x / 8) % 2 ? colorB : colorA;
     rect(ctx, x, 8, 8, 14, c);
-    ellipse(ctx, x + 4, 22, 4, 3, c);
+    ellipse(ctx, x + 3.5, 22, 3, 2, c);
   }
   rect(ctx, 0, 5, 72, 4, '#7a4a2c'); rect(ctx, 0, 5, 72, 1, '#a86a3c');
   rect(ctx, 0, 9, 72, 1, 'rgba(255,255,255,0.25)');
@@ -372,18 +372,19 @@ function drawPillar() {
 
 function drawBanner() {
   const { canvas, ctx } = newSprite(16, 32);
-  rect(ctx, 1, 0, 14, 3, '#5a3a2a');
+  rect(ctx, 1, 0, 14, 3, '#5a3a2a'); rect(ctx, 1, 0, 14, 1, '#7a5238');
   rect(ctx, 3, 3, 10, 24, '#8c2a24'); rect(ctx, 3, 3, 10, 2, '#a3382c');
-  rect(ctx, 3, 27, 10, 3, '#e2b43c');
-  disc(ctx, 8, 15, 4, '#e2b43c'); disc(ctx, 8, 15, 2, '#f6db7a');
-  rect(ctx, 3, 3, 2, 24, '#6e1e18'); rect(ctx, 9, 3, 2, 24, '#6e1e18');
+  rect(ctx, 3, 3, 1, 24, '#6e1e18'); rect(ctx, 12, 3, 1, 24, '#6e1e18');
+  rect(ctx, 3, 27, 10, 2, '#e2b43c'); rect(ctx, 4, 29, 2, 2, '#e2b43c'); rect(ctx, 10, 29, 2, 2, '#e2b43c');
+  disc(ctx, 7.5, 15, 3, '#e2b43c'); disc(ctx, 7.5, 15, 1, '#f6db7a');
+  rect(ctx, 5, 8, 6, 1, '#e2b43c'); rect(ctx, 5, 21, 6, 1, '#e2b43c');
   return outline(canvas, DARK);
 }
 
 function drawWardrobe() {
   const { canvas, ctx } = newSprite(32, 48);
   const wood = '#6b4530', woodLight = '#8a5c3f', woodDark = '#4a2f20', gold = '#e2b43c';
-  ellipse(ctx, 16, 46, 13, 3, 'rgba(20,10,10,0.3)');
+  ellipse(ctx, 15.5, 46, 13, 2, 'rgba(20,10,10,0.3)');
   // body
   rect(ctx, 2, 6, 28, 38, wood);
   rect(ctx, 2, 6, 28, 3, woodLight);
@@ -399,8 +400,56 @@ function drawWardrobe() {
   rect(ctx, 6, 13, 7, 22, '#4a3020'); rect(ctx, 19, 13, 7, 22, '#4a3020');
   rect(ctx, 6, 13, 7, 1, '#6b4530'); rect(ctx, 19, 13, 7, 1, '#6b4530');
   rect(ctx, 12, 23, 2, 5, gold); rect(ctx, 18, 23, 2, 5, gold);
-  disc(ctx, 13, 25, 1, '#f6db7a'); disc(ctx, 19, 25, 1, '#f6db7a');
+  px(ctx, 12, 24, '#f6db7a'); px(ctx, 19, 24, '#f6db7a');
   return outline(canvas, DARK);
+}
+
+/** The east house, turned into Maomao's apothecary: a gourd sign, herbs drying under the
+ *  eaves and an indigo noren curtain over the door. */
+function drawApothecaryHouse() {
+  const canvas = drawHouse({ wall: '#efe0bb', beam: '#5f3a2b', roof: '#43705f', roofLight: '#5c8f7a', roofDark: '#2e5044' });
+  const ctx = canvas.getContext('2d');
+  // noren curtain: two indigo panels with a white leaf
+  rect(ctx, 49, 56, 14, 10, '#2f4a7a'); rect(ctx, 55, 56, 2, 10, '#5c2c20');
+  rect(ctx, 49, 56, 14, 1, '#4a68a0');
+  px(ctx, 52, 60, '#f2ece0'); px(ctx, 53, 59, '#f2ece0'); px(ctx, 52, 61, '#f2ece0');
+  px(ctx, 59, 60, '#f2ece0'); px(ctx, 60, 59, '#f2ece0'); px(ctx, 59, 61, '#f2ece0');
+  // hanging sign board with a medicine gourd
+  rect(ctx, 47, 38, 18, 13, '#3a2418'); rect(ctx, 48, 39, 16, 11, '#d8b56a'); rect(ctx, 48, 39, 16, 1, '#f0d692');
+  rect(ctx, 50, 36, 1, 3, '#3a2418'); rect(ctx, 61, 36, 1, 3, '#3a2418');
+  disc(ctx, 55.5, 46, 2, '#b8442a'); disc(ctx, 55.5, 42, 1, '#b8442a'); rect(ctx, 55, 40, 2, 1, '#5fae4d'); px(ctx, 54, 44, '#e8664a');
+  // bundles of herbs drying under the eaves
+  [16, 26, 36, 76, 86, 96].forEach((x, i) => {
+    rect(ctx, x, 47, 1, 2, '#5a3a28');
+    const c = ['#5fae4d', '#8aa850', '#c8a050'][i % 3];
+    rect(ctx, x - 1, 49, 3, 4, c); px(ctx, x, 53, c); px(ctx, x - 1, 49, '#3f7a3a');
+  });
+  return outline(canvas, DARK);
+}
+
+/** A bamboo drying rack with trays of herbs and roots. */
+function drawHerbRack() {
+  const { canvas, ctx } = newSprite(32, 32);
+  ellipse(ctx, 15.5, 30, 14, 1, 'rgba(30,20,20,0.2)');
+  rect(ctx, 2, 6, 2, 25, '#a8904a'); rect(ctx, 28, 6, 2, 25, '#a8904a');
+  rect(ctx, 2, 6, 1, 25, '#c8b06a'); rect(ctx, 28, 6, 1, 25, '#c8b06a');
+  [8, 16, 24].forEach((y, i) => {
+    rect(ctx, 1, y, 30, 3, '#c8a858'); rect(ctx, 1, y, 30, 1, '#e8cc7a');
+    for (let x = 3; x < 29; x += 3) rect(ctx, x, y - 2, 2, 2, [['#5fae4d', '#8ccb6c'], ['#b8442a', '#e07050'], ['#c8a050', '#a87a3a']][i][x % 2]);
+  });
+  return outline(canvas, DARK);
+}
+
+/** A cluster of clay pots with medicinal plants. */
+function drawHerbPots() {
+  const { canvas, ctx } = newSprite(32, 24);
+  ellipse(ctx, 15.5, 22, 14, 1, 'rgba(30,20,20,0.2)');
+  const pot = (x, w, h, leaf, flower) => {
+    rect(ctx, x, 22 - h, w, h, '#b5694a'); rect(ctx, x - 1, 22 - h, w + 2, 2, '#c9805f'); rect(ctx, x, 22 - h + 2, 2, h - 2, '#d18a68');
+    disc(ctx, x + w / 2 - 0.5, 22 - h - 3, Math.floor(w / 2), leaf); if (flower) { px(ctx, x + 1, 22 - h - 5, flower); px(ctx, x + w - 2, 22 - h - 4, flower); }
+  };
+  pot(2, 8, 7, '#4f9a45', '#f2d16a'); pot(12, 10, 9, '#62b45a', null); pot(24, 6, 6, '#3f8a3f', '#ffffff');
+  return outline(canvas, [33, 58, 40]);
 }
 
 export function buildObjectSprites() {
@@ -419,6 +468,7 @@ export function buildObjectSprites() {
     barrel: drawBarrel(),
     house0: drawHouse({ ...wallA, roof: '#9a5540', roofLight: '#b87058', roofDark: '#6f3a2b' }),
     house1: drawHouse({ wall: '#efe0bb', beam: '#5f3a2b', roof: '#43705f', roofLight: '#5c8f7a', roofDark: '#2e5044' }),
+    apothecary_house: drawApothecaryHouse(), herbrack: drawHerbRack(), herbpots: drawHerbPots(),
     house2: drawHouse({ wall: '#f2e6c8', beam: '#6b3a2a', roof: '#4f5f8c', roofLight: '#6a7db0', roofDark: '#36446a' }),
     stall0: drawStall('#d0483b', '#f6ead0'),
     stall1: drawStall('#4f9a62', '#f6ead0'),
@@ -477,35 +527,6 @@ export function makeLabel(text, color = '#ffffff') {
   return outline(canvas, [40, 26, 44]);
 }
 
-
-// ============================================================ interior ======
-const WOOD_A = '#8a6a48', WOOD_B = '#7f6041';
-const RUG = '#8c2a24', RUG_TRIM = '#e2b43c';
-
-/** Bakes the throne-room floor (wood planks + a red rug leading to the dais). */
-export function bakeInteriorGround(map) {
-  const canvas = makeCanvas(map.W * TILE, map.H * TILE);
-  const ctx = canvas.getContext('2d');
-  for (let ty = 0; ty < map.H; ty++) {
-    for (let tx = 0; tx < map.W; tx++) {
-      const x = tx * TILE, y = ty * TILE;
-      const isRug = map.ground[ty * map.W + tx] === FLOOR.RUG;
-      if (isRug) {
-        rect(ctx, x, y, TILE, TILE, RUG);
-        if (tx === 8 || map.ground[ty * map.W + tx - 1] !== FLOOR.RUG) rect(ctx, x, y, 2, TILE, RUG_TRIM);
-        if (tx === 12 || map.ground[ty * map.W + tx + 1] !== FLOOR.RUG) rect(ctx, x + TILE - 2, y, 2, TILE, RUG_TRIM);
-      } else {
-        rect(ctx, x, y, TILE, TILE, (tx + ty) % 2 ? WOOD_A : WOOD_B);
-        rect(ctx, x, y, TILE, 1, 'rgba(255,255,255,0.06)');
-        rect(ctx, x, y + TILE - 1, TILE, 1, 'rgba(0,0,0,0.12)');
-      }
-    }
-  }
-  // back wall strip along the top
-  rect(ctx, 0, 0, map.W * TILE, TILE, '#4a3326');
-  rect(ctx, 0, TILE - 3, map.W * TILE, 3, '#2e1e16');
-  return canvas;
-}
 
 // ============================================================ gift icon ======
 /** A small pink pixel flower, used as the "gave a flower" reaction icon. */

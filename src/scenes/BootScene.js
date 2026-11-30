@@ -29,6 +29,7 @@ export class BootScene extends Phaser.Scene {
         const frame = (c) => ({ key: 'char_' + key, frame: row * 4 + c });
         this.anims.create({ key: `${key}_walk_${dir}`, frames: [1, 0, 3, 0].map(frame), frameRate: 8, repeat: -1 });
         this.anims.create({ key: `${key}_idle_${dir}`, frames: [0, 2].map(frame), frameRate: 2, repeat: -1 });
+        this.anims.create({ key: `${key}_work_${dir}`, frames: [0, 2].map(frame), frameRate: 6, repeat: -1 });
       });
     }
 

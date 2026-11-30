@@ -18,12 +18,19 @@ export const rect = (ctx, x, y, w, h, color) => {
 };
 export const px = (ctx, x, y, color) => rect(ctx, x, y, 1, 1, color);
 
+// A centre can be a whole pixel (odd widths) or a half pixel such as 7.5 (even widths), so
+// round shapes line up exactly with the even-width bodies/posts they sit on.
+const span = (cx, half) => {
+  const even = cx % 1 !== 0;
+  return { x: Math.floor(cx) - half, w: half * 2 + 1 + (even ? 1 : 0) };
+};
+
 /** Filled pixel disc (no anti-aliasing). */
 export function disc(ctx, cx, cy, r, color) {
   ctx.fillStyle = color;
   for (let y = -r; y <= r; y++) {
     const half = Math.floor(Math.sqrt(r * r + r * 0.6 - y * y));
-    if (half >= 0) ctx.fillRect(cx - half, cy + y, half * 2 + 1, 1);
+    if (half >= 0) { const s = span(cx, half); ctx.fillRect(s.x, cy + y, s.w, 1); }
   }
 }
 
@@ -32,7 +39,8 @@ export function ellipse(ctx, cx, cy, rx, ry, color) {
   ctx.fillStyle = color;
   for (let y = -ry; y <= ry; y++) {
     const half = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.5))) + 0.5);
-    ctx.fillRect(cx - half, cy + y, half * 2 + 1, 1);
+    const s = span(cx, half);
+    ctx.fillRect(s.x, cy + y, s.w, 1);
   }
 }
 

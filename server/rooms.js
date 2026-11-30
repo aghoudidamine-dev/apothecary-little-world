@@ -3,12 +3,13 @@
 // Protocol (JSON text frames):
 //   client -> server   {t:'create', character}
 //                      {t:'join', code, character}
-//                      {t:'state', x, y, dir, moving, area, pose}   pose: 'stand' | 'bath' | 'sleep'   area: 'outside' | 'palace' | 'home'
+//                      {t:'state', x, y, dir, moving, area, pose}   pose: 'stand' | 'bath' | 'sleep' | 'tv' | 'grind'   area: 'outside' | 'palace' | 'home' | 'apothecary'
 //                      {t:'resync'}
 //                      {t:'chat', text}
 //                      {t:'gift', kind}   kind: 'flower'
 //                      {t:'outfit', index}   index: 0 | 1 | 2
 //                      {t:'hug', action}   action: ask | yes | no | end  (relayed as {t:'hug', id, action})
+//                      {t:'dance', action} same as hug, for dancing together
 //   server -> client   {t:'created', code, id}
 //                      {t:'joined', code, id, peers:[{id, character, x, y, dir, moving, area, outfit}]}
 //                      {t:'peer-joined', peer:{...}}   {t:'peer-left', id}
@@ -26,8 +27,8 @@ export const MAX_PLAYERS = 2;
 export const CHARACTERS = ['maomao', 'jinshi'];
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no O/0/I/1 lookalikes
 const DIRS = ['down', 'left', 'right', 'up'];
-const AREAS = ['outside', 'palace', 'home'];
-const POSES = ['stand', 'bath', 'sleep'];
+const AREAS = ['outside', 'palace', 'home', 'apothecary'];
+const POSES = ['stand', 'bath', 'sleep', 'tv', 'grind'];
 const MAP_LIMIT = 4000; // px, generous bound just to reject garbage
 
 const rooms = new Map(); // code -> { players: Map<id, player> }
@@ -151,13 +152,14 @@ function handle(ws, msg) {
       for (const other of room.players.values()) if (other.id !== p.id) send(other.ws, out);
       return;
     }
-    case 'hug': {
+    case 'hug':
+    case 'dance': {
       const p = ws.player;
       if (!p) return;
       if (!['ask', 'yes', 'no', 'end'].includes(msg.action)) return;
       const room = rooms.get(p.code);
       if (!room) return;
-      const out = { t: 'hug', id: p.id, action: msg.action };
+      const out = { t: msg.t, id: p.id, action: msg.action };
       for (const other of room.players.values()) if (other.id !== p.id) send(other.ws, out);
       return;
     }

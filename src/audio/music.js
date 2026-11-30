@@ -16,6 +16,8 @@ export const MOODS = {
   intro:  { chordDur: 10, step: 1.25, play: 0.42, lo: 66, hi: 83, arp: false, bell: 0.22, pluckLen: 3.2, level: 1.0 },
   world:  { chordDur: 8,  step: 0.8,  play: 0.55, lo: 62, hi: 81, arp: true,  bell: 0.08, pluckLen: 2.4, level: 0.9 },
   indoor: { chordDur: 11, step: 1.6,  play: 0.32, lo: 57, hi: 76, arp: false, bell: 0.05, pluckLen: 3.4, level: 0.85 },
+  dance:  { chordDur: 3.36, step: 0.21, play: 0.8, lo: 64, hi: 83, arp: true, bell: 0.12, pluckLen: 0.9, level: 1.0 },
+  court:  { chordDur: 9,  step: 1.0,  play: 0.5,  lo: 60, hi: 79, arp: true,  bell: 0.2, pluckLen: 2.8, level: 0.9 },
 };
 
 function mulberry32(a) {

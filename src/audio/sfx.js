@@ -64,6 +64,21 @@ export const SFX = {
     burst(ctx, dest, t, { type: 'bandpass', f: 2400, f2: 1600, q: 0.7, dur: 0.28, gain: 0.1, attack: 0.05 });
     burst(ctx, dest, t + 0.12, { type: 'bandpass', f: 2800, f2: 1800, q: 0.7, dur: 0.22, gain: 0.07, attack: 0.04 });
   },
+  purr(ctx, dest, t) { // low rumbling buzz, a couple of breaths long
+    for (let i = 0; i < 3; i++) burst(ctx, dest, t + i * 0.55, { type: 'lowpass', f: 180, q: 3, dur: 0.45, gain: 0.16, attack: 0.15, rate: 0.25 });
+  },
+  mew(ctx, dest, t) {
+    tone(ctx, dest, t, { f: 880, f2: 640, dur: 0.22, gain: 0.07, type: 'triangle' });
+    tone(ctx, dest, t + 0.02, { f: 1320, f2: 980, dur: 0.18, gain: 0.025 });
+  },
+  grind(ctx, dest, t) { // pestle scraping round the mortar
+    burst(ctx, dest, t, { type: 'bandpass', f: 900, f2: 1400, q: 2, dur: 0.32, gain: 0.08, attack: 0.06 });
+  },
+  bubble(ctx, dest, t) { const f = 300 + Math.random() * 200; tone(ctx, dest, t, { f, f2: f * 2.2, dur: 0.08, gain: 0.05 }); },
+  blip(ctx, dest, t) { tone(ctx, dest, t, { f: 988, dur: 0.06, gain: 0.04, type: 'square' }); tone(ctx, dest, t + 0.07, { f: 1319, dur: 0.08, gain: 0.035, type: 'square' }); },
+  gong(ctx, dest, t) {
+    [[110, 0.14], [220.5, 0.05], [331, 0.03]].forEach(([f, g]) => tone(ctx, dest, t, { f, f2: f * 0.98, dur: 3.5, gain: g }));
+  },
   pop(ctx, dest, t) { tone(ctx, dest, t, { f: 560, f2: 900, dur: 0.1, gain: 0.12 }); },
   ui(ctx, dest, t) { tone(ctx, dest, t, { f: 740, dur: 0.05, gain: 0.07, type: 'triangle' }); },
 };

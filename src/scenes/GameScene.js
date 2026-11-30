@@ -1,41 +1,23 @@
 import Phaser from 'phaser';
-import { TILE, W, H, SPAWNS, PALACE_DOOR, PALACE_RETURN, HOME_DOOR, HOME_RETURN } from '../world/mapData.js';
-import { moveWithCollision } from '../world/collision.js';
-import { NPC_DIALOGUE } from '../world/npcs.js';
-import { Character } from '../entities/Character.js';
-import { makeLabel } from '../art/environment.js';
+import { TILE, W, H, G, SPAWNS, PALACE_DOOR, PALACE_RETURN, HOME_DOOR, HOME_RETURN, APOTHECARY_DOOR, APOTHECARY_RETURN } from '../world/mapData.js';
+import { TOWNSFOLK, TOWN_CHATS } from '../world/townsfolk.js';
+import { NpcCrowd } from '../world/npcAI.js';
 import { hud } from '../ui/hud.js';
 import { dialogue } from '../ui/dialogue.js';
-import { chat } from '../ui/chat.js';
-import { playGiftToss, facingToward } from '../entities/gifts.js';
-import { outfitKey } from '../art/characters.js';
-import { AreaSync, CHARACTER_LABEL } from '../multiplayer/areaSync.js';
-import { HugController } from '../multiplayer/hug.js';
 import { audio } from '../audio/audio.js';
-import { StepSounds } from '../audio/steps.js';
+import { setupPlayer, stepPlayer, findPartners, showPrompt, finishFrame, tryGiveFlower, labelTexture } from './shared.js';
+import { ensureCritterTextures, butterfly, birds, koi, duck, petals, smoke } from '../entities/ambient.js';
 
-const SPEED = 72;            // px per second (16px tiles)
-const INTERACT_DIST = 26;    // how close you must be to an NPC to talk
-const DOOR_DIST = 24;        // how close you must be to the palace door to enter
-const GIFT_DIST = 28;        // how close Jinshi must be to Maomao to offer a flower
+const DOOR_DIST = 24;
 
 export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
 
   init(data) { this.returnSpawn = data?.returnSpawn || null; }
-
-  /** Cached pixel-font label textures. */
-  getLabelTexture(text) {
-    const key = 'label_' + text;
-    if (!this.textures.exists(key)) this.textures.addCanvas(key, makeLabel(text));
-    return key;
-  }
+  getLabelTexture(text) { return labelTexture(this, text); }
 
   create() {
-    audio.setMood('world');
-    const session = this.registry.get('session');
     const map = this.registry.get('map');
-    this.session = session;
     this.map = map;
 
     // ---- world -------------------------------------------------------------
@@ -45,193 +27,70 @@ export class GameScene extends Phaser.Scene {
       this.add.image((o.tx + o.w / 2) * TILE, bottom, 'objects', o.frame).setOrigin(0.5, 1).setDepth(bottom);
     }
 
-    // ---- NPCs ----------------------------------------------------------------
-    this.npcs = map.npcs.map((n) => ({
-      ...n,
-      lines: NPC_DIALOGUE[n.id],
-      char: (() => {
-        const c = new Character(this, n.id, n.tx * TILE + 8, n.ty * TILE + 14, n.name);
-        c.setState(n.dir, false);
-        return c;
-      })(),
-    }));
+    // ---- people --------------------------------------------------------------
+    this.crowd = new NpcCrowd(this, map, TOWNSFOLK, TOWN_CHATS);
 
-    // ---- me --------------------------------------------------------------------
-    const spawn = this.returnSpawn || SPAWNS[session.character];
-    this.me = new Character(this, session.character, spawn.x, spawn.y, CHARACTER_LABEL[session.character]);
-    if (this.returnSpawn) this.me.setState('down', false);
-    this.me.setOutfit(outfitKey(session.character, session.outfitIndex || 0));
-
-    // ---- camera --------------------------------------------------------------
-    const cam = this.cameras.main;
-    cam.setBounds(0, 0, W * TILE, H * TILE);
-    cam.startFollow(this.me.sprite, true, 1, 1);
-
-    // ---- input ---------------------------------------------------------------
-    const kb = this.input.keyboard;
-    this.keys = kb.addKeys({
-      w: 'W', a: 'A', s: 'S', d: 'D', up: 'UP', left: 'LEFT', down: 'DOWN', right: 'RIGHT',
-      talk: 'E', space: 'SPACE', enter: 'ENTER', esc: 'ESC', h: 'H', y: 'Y', n: 'N',
+    // ---- me ------------------------------------------------------------------
+    const session = this.registry.get('session');
+    setupPlayer(this, {
+      area: 'outside', mood: 'world',
+      spawn: this.returnSpawn || SPAWNS[session.character], dir: 'down',
+      // what's underfoot decides the footstep sound: grass, dirt (paths) or stone (plaza, brick, cobble)
+      surfaceAt: (x, y) => { const k = map.ground[Math.floor((y - 1) / TILE) * W + Math.floor(x / TILE)]; return k === 0 ? 'grass' : k === 1 ? 'dirt' : 'stone'; },
     });
 
-    // Talk / dialogue keys are handled as events (not polled) so a very quick tap is never missed.
-    const once = (fn) => (e) => { if (!e || !e.repeat) fn(); };
-    kb.on('keydown-E', once(() => this.tryTalk() || this.tryEnterPalace() || this.tryEnterHome() || this.tryGiveFlower()));
-    kb.on('keydown-SPACE', once(() => { if (dialogue.isOpen) dialogue.advance(); }));
-    kb.on('keydown-ENTER', once(() => {
-      if (dialogue.isOpen) return dialogue.advance();
-      if (!chat.isOpen && !dialogue.isOpen && session.net) this.openChat();
-    }));
-    kb.on('keydown-ESC', once(() => { if (dialogue.isOpen) dialogue.close(); }));
-    kb.on('keydown-H', once(() => this.hug.ask(this.hugPartner)));
-    kb.on('keydown-Y', once(() => this.hug.respond(true)));
-    kb.on('keydown-N', once(() => this.hug.respond(false)));
+    // ---- ambient life ----------------------------------------------------------
+    ensureCritterTextures(this);
+    const water = (x, y) => map.ground[Math.floor(y / TILE) * W + Math.floor(x / TILE)] === G.WATER;
+    this.ambient = [
+      birds(this, W * TILE, H * TILE),
+      ...[[47, 21], [49, 23], [46, 24], [16, 24], [24, 9], [36, 9], [52, 24]].map(([x, y]) => butterfly(this, x * TILE, y * TILE, 34)),
+      koi(this, 8 * TILE, 23 * TILE, water), koi(this, 9 * TILE, 24 * TILE, water), koi(this, 7 * TILE, 23 * TILE + 8, water),
+      duck(this, 6 * TILE, 22 * TILE + 8, water), duck(this, 10 * TILE, 25 * TILE, water),
+      ...map.objects.filter((o) => o.frame.startsWith('cherry')).map((o) => petals(this, (o.tx + 0.5) * TILE, (o.ty + 1) * TILE)),
+      // chimney smoke from the houses (and the apothecary's brewing stove)
+      ...map.objects.filter((o) => o.frame.startsWith('house') || o.frame === 'apothecary_house')
+        .map((o) => smoke(this, (o.tx + o.w / 2) * TILE + 30, o.ty * TILE + 18, { every: [0.7, 1.4] })),
+    ];
+  }
 
-    chat.onSubmit = (text) => {
-      this.me.showChat(text);
-      chat.addLine(CHARACTER_LABEL[session.character], text);
-      audio.sfx('pop');
-      if (session.net) session.net.send({ t: 'chat', text });
-    };
-    chat.onClose = () => { this.input.keyboard.enabled = true; };
-
-    // ---- multiplayer -----------------------------------------------------------
-    this.nearNpc = null;
-    // what's underfoot decides the footstep sound: grass, dirt (paths) or stone (plaza, brick, cobble)
-    this.steps = new StepSounds((x, y) => {
-      const k = this.map.ground[Math.floor((y - 1) / TILE) * W + Math.floor(x / TILE)];
-      return k === 0 ? 'grass' : k === 1 ? 'dirt' : 'stone';
-    });
-
-    hud.init({
-      code: session.code,
-      online: !!session.net,
-      onLeave: () => window.location.reload(),
-    });
-    hud.prompt('');
-    this.areaSync = new AreaSync(this, session, 'outside', {
-      onPlayerCount: (n) => hud.setPlayers(n),
-      onChat: (label, text) => { chat.addLine(label, text); audio.sfx('pop'); },
-    });
-    this.hug = new HugController(this, session, this.areaSync, hud, () => dialogue.isOpen || chat.isOpen);
-    if (session.net) {
-      session.net.on('hug', (m) => this.hug.onNet(m));
-      session.net.on('gift', (m) => this.onRemoteGift(m));
-      session.net.on('close', () => hud.notice('Connection lost. Leave and rejoin the room to keep playing together.'));
+  onInteract() {
+    const me = this.me;
+    if (this.nearNpc) {
+      const n = this.nearNpc;
+      this.crowd.engage(n, me);
+      me.setState(me.dir, false);
+      hud.prompt('');
+      dialogue.open(n.name, n.key, n.lines);
+      dialogue.onClose = () => this.crowd.release();
+      return;
     }
+    const go = (scene, back) => { audio.sfx('door'); this.scene.start(scene, { returnSpawn: back }); };
+    if (this.nearDoor === 'palace') return go('Palace', PALACE_RETURN);
+    if (this.nearDoor === 'home') return go('Home', HOME_RETURN);
+    if (this.nearDoor === 'apothecary') return go('Apothecary', APOTHECARY_RETURN);
+    tryGiveFlower(this);
   }
 
-  openChat() {
-    this.input.keyboard.enabled = false; // let the native <input> receive every keystroke
-    chat.open();
-  }
-
-  onRemoteGift(m) {
-    if (m.kind !== 'flower') return;
-    const giver = this.areaSync.remotes.get(m.id);
-    if (!giver || !giver.known) { this.me.showGift('flower'); return; } // fallback: just show the reaction
-    this.me.setState(facingToward(this.me, giver.char), false);
-    playGiftToss(this, giver.char, this.me, 'flower');
-  }
-
-  tryTalk() {
-    const near = this.nearNpc, me = this.me;
-    if (!near || dialogue.isOpen || chat.isOpen) return false;
-    const dx = me.x - near.char.x, dy = me.y - near.char.y;
-    near.char.setState(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'), false);
-    me.setState(me.dir, false);
-    hud.prompt('');
-    dialogue.open(near.name, near.id, near.lines);
-    return true;
-  }
-
-  // Talking to an NPC, entering the palace, and giving a flower all share the E
-  // key; each try*() runs in turn and only fires when nothing earlier was near.
-  tryEnterPalace() {
-    if (!this.nearDoor || dialogue.isOpen || chat.isOpen) return false;
-    audio.sfx('door');
-    this.scene.start('Palace', { returnSpawn: PALACE_RETURN });
-    return true;
-  }
-
-  tryEnterHome() {
-    if (!this.nearHome || dialogue.isOpen || chat.isOpen) return false;
-    audio.sfx('door');
-    this.scene.start('Home', { returnSpawn: HOME_RETURN });
-    return true;
-  }
-
-  tryGiveFlower() {
-    if (!this.nearPartner || dialogue.isOpen || chat.isOpen) return false;
-    this.me.setState(facingToward(this.me, this.nearPartner.char), false);
-    playGiftToss(this, this.me, this.nearPartner.char, 'flower');
-    if (this.session.net) this.session.net.send({ t: 'gift', kind: 'flower' });
-    return true;
-  }
-
-  // -------------------------------------------------------------------- loop
   update(time, delta) {
     const dt = Math.min(delta, 50) / 1000;
-    const K = this.keys;
-
-    // movement
-    let ix = 0, iy = 0;
-    if (!dialogue.isOpen && !chat.isOpen) {
-      if (K.a.isDown || K.left.isDown) ix -= 1;
-      if (K.d.isDown || K.right.isDown) ix += 1;
-      if (K.w.isDown || K.up.isDown) iy -= 1;
-      if (K.s.isDown || K.down.isDown) iy += 1;
-    }
-    this.hug.update(!!(ix || iy));
+    const moved = stepPlayer(this, dt);
     const me = this.me;
-    let dir = me.dir, moved = false;
-    if (ix || iy) {
-      const horiz = ix < 0 ? 'left' : 'right', vert = iy < 0 ? 'up' : 'down';
-      if (ix && !iy) dir = horiz;
-      else if (iy && !ix) dir = vert;
-      else if (dir !== horiz && dir !== vert) dir = horiz;
-      const len = Math.hypot(ix, iy);
-      const next = moveWithCollision(this.map, me.x, me.y, (ix / len) * SPEED * dt, (iy / len) * SPEED * dt);
-      moved = next.x !== me.x || next.y !== me.y;
-      me.setPosition(next.x, next.y);
-    }
-    me.setState(dir, moved);
+    this.crowd.update(dt, me);
+    if (!dialogue.isOpen && this.crowd.talkingTo) this.crowd.release();
+    for (const a of this.ambient) a.update(dt);
 
-    // NPC proximity + talking
-    let near = null, best = INTERACT_DIST;
-    for (const n of this.npcs) {
-      const d = Math.hypot(n.char.x - me.x, n.char.y - me.y);
-      if (d < best) { best = d; near = n; }
-    }
-    this.nearNpc = near;
-    this.nearDoor = !near && Math.hypot(PALACE_DOOR.x - me.x, PALACE_DOOR.y - me.y) < DOOR_DIST;
+    this.nearNpc = me.pose === 'stand' ? this.crowd.nearest(me) : null;
+    const doors = { palace: PALACE_DOOR, home: HOME_DOOR, apothecary: APOTHECARY_DOOR };
+    this.nearDoor = null;
+    if (!this.nearNpc) for (const [k, d] of Object.entries(doors)) if (Math.hypot(d.x - me.x, d.y - me.y) < DOOR_DIST) this.nearDoor = k;
+    findPartners(this, !this.nearNpc && !this.nearDoor);
 
-    this.nearHome = !near && !this.nearDoor && Math.hypot(HOME_DOOR.x - me.x, HOME_DOOR.y - me.y) < DOOR_DIST;
+    showPrompt(this, this.nearNpc ? 'E - Talk'
+      : this.nearDoor === 'palace' ? 'E - Enter the Palace'
+      : this.nearDoor === 'home' ? 'E - Go Inside'
+      : this.nearDoor === 'apothecary' ? "E - Enter the Apothecary" : '');
 
-    this.hugPartner = !near && !this.nearDoor && !this.nearHome ? this.hug.findPartner() : null;
-
-    // Jinshi, near Maomao's player: offer to give a flower
-    this.nearPartner = null;
-    if (!near && !this.nearDoor && !this.nearHome && this.session.character === 'jinshi') {
-      let gbest = GIFT_DIST;
-      for (const r of this.areaSync.remotes.values()) {
-        if (!r.known) continue;
-        const d = Math.hypot(r.char.x - me.x, r.char.y - me.y);
-        if (d < gbest) { gbest = d; this.nearPartner = r; }
-      }
-    }
-
-    if (dialogue.isOpen || chat.isOpen) hud.prompt('');
-    else if (this.hug.state === 'asked') hud.prompt('Y - Yes   N - No');
-    else if (this.hug.hugging) hud.prompt('Walk away to let go');
-    else if (near) hud.prompt('E - Talk');
-    else if (this.nearDoor) hud.prompt('E - Enter');
-    else if (this.nearHome) hud.prompt('E - Go Inside');
-    else if (this.nearPartner || this.hugPartner) hud.prompt((this.nearPartner ? 'E - Give Flower   ' : '') + (this.hugPartner ? 'H - Hug' : ''));
-    else hud.prompt('');
-
-    this.steps.update(time, me, moved, this.areaSync.remotes);
-    this.areaSync.step(dt);
-    this.areaSync.sendState(time);
+    finishFrame(this, time, dt, moved);
   }
 }

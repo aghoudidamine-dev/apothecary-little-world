@@ -9,7 +9,7 @@ const WOOD = '#6b4530', WOOD_LIGHT = '#8a5c3f', WOOD_DARK = '#4a2f20', GOLD = '#
 
 function drawBed() {
   const { canvas, ctx } = sprite(48, 48);
-  ellipse(ctx, 24, 45, 22, 3, 'rgba(20,10,10,0.25)');
+  ellipse(ctx, 23.5, 45, 22, 2, 'rgba(20,10,10,0.25)');
   rect(ctx, 2, 40, 4, 6, WOOD_DARK); rect(ctx, 42, 40, 4, 6, WOOD_DARK);
   rect(ctx, 0, 0, 48, 16, WOOD_DARK); rect(ctx, 0, 0, 48, 3, WOOD_LIGHT); rect(ctx, 3, 4, 42, 10, WOOD);
   rect(ctx, 5, 12, 17, 9, '#f6ecd6'); rect(ctx, 26, 12, 17, 9, '#f6ecd6');
@@ -91,9 +91,9 @@ function drawWindow() {
 
 function drawPlant() {
   const { canvas, ctx } = sprite(16, 24);
-  ellipse(ctx, 8, 22, 6, 2, 'rgba(20,10,10,0.2)');
-  ellipse(ctx, 4, 10, 2, 5, '#62b45a'); ellipse(ctx, 12, 10, 2, 5, '#3f8a3f');
-  ellipse(ctx, 8, 9, 3, 6, '#4f9a45'); ellipse(ctx, 8, 5, 2, 4, '#7acb6c');
+  ellipse(ctx, 7.5, 22, 6, 1, 'rgba(20,10,10,0.2)');
+  ellipse(ctx, 3.5, 10, 2, 5, '#62b45a'); ellipse(ctx, 11.5, 10, 2, 5, '#3f8a3f');
+  ellipse(ctx, 7.5, 9, 3, 6, '#4f9a45'); ellipse(ctx, 7.5, 5, 1, 4, '#7acb6c');
   rect(ctx, 2, 14, 12, 3, '#c9805f'); rect(ctx, 3, 17, 10, 6, '#b5694a'); rect(ctx, 3, 17, 2, 6, '#d18a68');
   return outline(canvas, [33, 58, 40]);
 }
@@ -111,12 +111,12 @@ function drawChest() {
 function drawToilet() {
   const { canvas, ctx } = sprite(16, 28);
   const white = '#f4f1ea', shade = '#d9d4c8', water = '#a8d4e6';
-  ellipse(ctx, 8, 26, 7, 2, 'rgba(20,10,10,0.2)');
+  ellipse(ctx, 7.5, 26, 6, 1, 'rgba(20,10,10,0.2)');
   rect(ctx, 2, 1, 12, 9, white); rect(ctx, 2, 1, 12, 2, '#ffffff'); rect(ctx, 2, 8, 12, 2, shade);
   px(ctx, 12, 3, '#b9bfc2'); px(ctx, 13, 3, '#b9bfc2');
   rect(ctx, 4, 10, 8, 4, shade);
-  ellipse(ctx, 8, 18, 7, 6, white); ellipse(ctx, 8, 17, 6, 5, shade);
-  ellipse(ctx, 8, 17, 5, 4, white); ellipse(ctx, 8, 17, 3, 2, water);
+  ellipse(ctx, 7.5, 18, 6, 6, white); ellipse(ctx, 7.5, 17, 5, 5, shade);
+  ellipse(ctx, 7.5, 17, 4, 4, white); ellipse(ctx, 7.5, 17, 2, 2, water);
   rect(ctx, 5, 23, 6, 3, shade);
   return outline(canvas, DARK);
 }
@@ -126,7 +126,7 @@ function drawSink() {
   rect(ctx, 8, 0, 16, 12, '#8a5c3f'); rect(ctx, 10, 2, 12, 8, '#cfe3ea'); px(ctx, 12, 3, '#ffffff'); px(ctx, 13, 4, '#ffffff'); rect(ctx, 11, 6, 3, 1, '#e8f4f8');
   rect(ctx, 14, 12, 4, 4, '#b9bfc2'); rect(ctx, 14, 12, 4, 1, '#e8ecee'); px(ctx, 12, 14, '#b9bfc2'); px(ctx, 19, 14, '#b9bfc2');
   rect(ctx, 3, 15, 26, 5, white); rect(ctx, 3, 15, 26, 1, '#ffffff');
-  rect(ctx, 5, 19, 22, 5, shade); ellipse(ctx, 16, 17, 9, 2, '#bfe3f2');
+  rect(ctx, 5, 19, 22, 5, shade); ellipse(ctx, 15.5, 17, 9, 2, '#bfe3f2');
   rect(ctx, 12, 24, 8, 8, white); rect(ctx, 12, 24, 2, 8, '#ffffff'); rect(ctx, 18, 24, 2, 8, shade);
   return outline(canvas, DARK);
 }
@@ -167,10 +167,41 @@ function drawTowelRack() {
   return outline(canvas, DARK);
 }
 
+/** A wooden TV cabinet. The picture itself is drawn live on top (see ui/tvScreen.js). */
+function drawTV() {
+  const { canvas, ctx } = sprite(48, 40);
+  ellipse(ctx, 23.5, 38, 22, 1, 'rgba(20,10,10,0.25)');
+  // low cabinet with two doors and a game console on top
+  rect(ctx, 2, 26, 44, 12, WOOD); rect(ctx, 2, 26, 44, 2, WOOD_LIGHT); rect(ctx, 23, 28, 2, 10, WOOD_DARK);
+  rect(ctx, 5, 29, 16, 7, WOOD_DARK); rect(ctx, 27, 29, 16, 7, WOOD_DARK); px(ctx, 20, 32, GOLD); px(ctx, 27, 32, GOLD);
+  rect(ctx, 4, 37, 3, 2, WOOD_DARK); rect(ctx, 41, 37, 3, 2, WOOD_DARK);
+  rect(ctx, 30, 23, 12, 3, '#d8d4cc'); rect(ctx, 30, 23, 12, 1, '#f0ece4'); px(ctx, 32, 24, '#e8536b'); px(ctx, 34, 24, '#5b8fe0');
+  // the set: dark bezel round the screen, a little stand
+  rect(ctx, 20, 21, 8, 5, '#2a2430');
+  rect(ctx, 4, 0, 40, 22, '#2a2430'); rect(ctx, 4, 0, 40, 1, '#4a4450');
+  rect(ctx, 6, 2, 36, 18, '#14121a');
+  px(ctx, 41, 20, '#7fe07a');
+  return outline(canvas, DARK);
+}
+
+/** A two-seater couch seen from behind (you sit on it facing the TV). */
+function drawCouch() {
+  const { canvas, ctx } = sprite(48, 24);
+  ellipse(ctx, 23.5, 22, 22, 1, 'rgba(20,10,10,0.25)');
+  rect(ctx, 0, 4, 6, 18, '#7a3f4f'); rect(ctx, 42, 4, 6, 18, '#7a3f4f'); // arms
+  rect(ctx, 0, 4, 6, 2, '#a85a6c'); rect(ctx, 42, 4, 6, 2, '#a85a6c');
+  rect(ctx, 4, 8, 40, 14, '#94485c'); rect(ctx, 4, 8, 40, 2, '#b8687c'); // back rest
+  rect(ctx, 23, 10, 2, 11, '#7a3f4f');                                    // seam between the cushions
+  for (let x = 9; x < 40; x += 8) px(ctx, x, 15, '#c8788c');
+  rect(ctx, 2, 20, 4, 3, WOOD_DARK); rect(ctx, 42, 20, 4, 3, WOOD_DARK);
+  return outline(canvas, DARK);
+}
+
 export function buildHomeSprites() {
   return {
     bed: drawBed(), table: drawTable(), cushion: drawCushion(), bookshelf: drawBookshelf(),
     cabinet: drawCabinet(), stove: drawStove(), window: drawWindow(), plant: drawPlant(), chest: drawChest(),
+    tv: drawTV(), couch: drawCouch(),
     toilet: drawToilet(), sink: drawSink(), divider: drawDivider(), bucket: drawBucket(), stool: drawStool(), towelrack: drawTowelRack(),
   };
 }
@@ -204,7 +235,6 @@ export function bakeHomeGround(map) {
             rect(ctx, x, y + 6, TILE, 10, '#8b9097');
             for (let r = 0; r < 2; r++) { const yy = y + 10 + r * 4; rect(ctx, x, yy, TILE, 1, '#6b7076'); rect(ctx, x + ((r + tx) % 2 ? 4 : 10), yy - 4, 1, 4, '#6b7076'); }
             rect(ctx, x, y + 6, TILE, 1, '#6b7076');
-            if (ty === 10 && (tx === 3 || tx === 7)) { rect(ctx, x + 4, y + 6, 8, 10, WOOD); rect(ctx, x + 4, y + 6, 2, 10, WOOD_LIGHT); }
           } else {
             rect(ctx, x, y + 6, TILE, 10, '#e2cfae'); rect(ctx, x, y + 13, TILE, 3, '#6b4530');
           }

@@ -27,21 +27,22 @@ export class Character {
   }
 
   /** Show a speech-bubble with `text` above the character for a few seconds. */
-  showChat(text) {
-    const PAD_X = 8, PAD_Y = 5, TAIL = 7;
+  showChat(text, { small = false } = {}) {
+    const PAD_X = small ? 5 : 8, PAD_Y = small ? 3 : 5, TAIL = small ? 5 : 7;
     if (this.bubbleTimer) this.bubbleTimer.remove();
     if (!this.bubble) {
       this.bubbleBg = this.scene.add.graphics();
       this.bubbleText = this.scene.add.text(0, 0, '', {
         fontFamily: '"Palatino Linotype", Palatino, Georgia, serif',
-        fontSize: '12px',
+        fontSize: small ? '10px' : '12px',
         color: '#fff8e6',
-        wordWrap: { width: 150, useAdvancedWrap: true },
+        wordWrap: { width: small ? 118 : 150, useAdvancedWrap: true },
         align: 'center',
         lineSpacing: 3,
       }).setOrigin(0.5, 1);
       this.bubble = this.scene.add.container(0, 0, [this.bubbleBg, this.bubbleText]).setDepth(200000);
     }
+    this.bubbleText.setFontSize(small ? 10 : 12).setWordWrapWidth(small ? 118 : 150, true);
     this.bubbleText.setText(text).setPosition(0, -TAIL - PAD_Y);
     const w = Math.ceil(this.bubbleText.width) + PAD_X * 2;
     const h = Math.ceil(this.bubbleText.height) + PAD_Y * 2;
@@ -55,7 +56,7 @@ export class Character {
     bg.beginPath(); bg.moveTo(-6, -TAIL); bg.lineTo(0, 0); bg.lineTo(6, -TAIL); bg.strokePath();
     this.bubble.setVisible(true);
     this.positionBubble();
-    this.bubbleTimer = this.scene.time.delayedCall(4000, () => this.bubble?.setVisible(false));
+    this.bubbleTimer = this.scene.time.delayedCall(small ? 2500 : 4000, () => this.bubble?.setVisible(false));
   }
 
   positionBubble() {
@@ -99,22 +100,28 @@ export class Character {
 
 
   /**
-   * 'stand' (normal), 'bath' (soaking in the pool: head and shoulders above the water,
-   * a towel on the head) or 'sleep' (head on the pillow, little z's floating up).
+   * 'stand' (normal), 'bath' (soaking: head and shoulders above the water, towel on the head),
+   * 'sleep' (head on the pillow, z's floating up), 'tv' (sitting on the couch facing the TV),
+   * 'sit' (seated facing the camera, e.g. on a throne or a stool), 'kneel' (kneeling, facing
+   * away), 'grind' (working at a table, facing away, arms moving).
    */
   setPose(pose, opts = {}) {
     if (pose === this.pose) return;
     this.clearExtras();
     this.pose = pose;
     this.depthOverride = null;
+    this.sprite.y = Math.round(this.y);
+    this.poseDy = 0;
     const sc = this.scene;
-    if (this.label) this.label.setVisible(pose !== 'sleep' && this.sprite.visible);
+    if (this.label) this.label.setVisible(pose !== 'sleep' && this.sprite.visible && !this.hidden);
     if (pose === 'stand') {
-      this.sprite.setCrop(); this.shadow.setVisible(this.sprite.visible);
+      this.sprite.setCrop(); this.shadow.setVisible(this.sprite.visible && !this.hidden);
       this.moving = false; this.playAnim();
+      this.setPosition(this.x, this.y);
       return;
     }
-    this.dir = 'down'; this.moving = false; this.playAnim();
+    this.dir = opts.dir || ({ tv: 'up', kneel: 'up', grind: 'up' }[pose] || 'down');
+    this.moving = false; this.playAnim();
     this.shadow.setVisible(false);
     if (pose === 'bath') {
       this.sprite.setCrop(0, 0, 20, 16);
@@ -128,12 +135,25 @@ export class Character {
       // closed eyes: paint over the open eyes with skin, then a short lash line each
       const eye = CHARACTER_SPECS[this.key]?.eye || '#1d2b33';
       const col = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
-      const parts = [[8, 10, 1, 1, '#f6d3b3'], [11, 10, 1, 1, '#f6d3b3'], [7, 11, 2, 1, eye], [11, 11, 2, 1, eye]];
+      const parts = [[8, 10, 1, 1, '#f6d3b3'], [11, 10, 1, 1, '#f6d3b3'], [8, 11, 1, 1, '#f6d3b3'], [11, 11, 1, 1, '#f6d3b3'], [7, 11, 2, 1, eye], [11, 11, 2, 1, eye]];
       for (const [ex, ey, w, h, c] of parts) {
         this.extras.push({ obj: sc.add.rectangle(0, 0, w, h, col(c)).setOrigin(0, 0), dx: ex - 10, dy: ey - 26, d: 0.5 });
       }
       const z = sc.add.text(0, 0, 'z', { fontFamily: 'Georgia, serif', fontSize: '11px', color: '#fff8e6', stroke: '#2b2238', strokeThickness: 3 }).setOrigin(0.5);
       this.extras.push({ obj: z, dx: 12, dy: -30, d: 0.6, bob: true });
+    } else if (pose === 'tv') {
+      this.sprite.setCrop(0, 0, 20, 18);       // head and shoulders over the couch back
+      this.depthOverride = opts.depth ?? null;
+    } else if (pose === 'sit') {
+      this.sprite.setCrop(0, 0, 20, opts.crop ?? 21); // feet hidden by the seat
+      this.depthOverride = opts.depth ?? null;
+    } else if (pose === 'kneel') {
+      this.sprite.setCrop(0, 0, 20, 21);
+      this.poseDy = 4;                          // sits lower: knees on the floor
+      const sh = sc.add.ellipse(0, 0, 14, 4, 0x1e1428, 0.25);
+      this.extras.push({ obj: sh, dx: 0, dy: -1, d: -0.6 });
+    } else if (pose === 'grind') {
+      this.depthOverride = opts.depth ?? null;
     }
     this.setPosition(this.x, this.y);
   }
@@ -179,6 +199,7 @@ export class Character {
   }
 
   playAnim() {
+    if (this.pose === 'grind') { this.sprite.play(`${this.key}_work_up`, true); return; } // leaning into the pestle
     if (this.pose === 'sleep') { // asleep: hold the still frame so the closed eyes stay lined up
       this.sprite.anims.stop();
       this.sprite.setTexture('char_' + this.key, 0);
@@ -206,7 +227,7 @@ export class Character {
     this.x = x;
     this.y = y;
     const rx = Math.round(x), ry = Math.round(y);
-    this.sprite.setPosition(rx, ry).setDepth(this.depthOverride ?? y);
+    this.sprite.setPosition(rx, ry + (this.poseDy || 0)).setDepth(this.depthOverride ?? y);
     this.shadow.setPosition(rx, ry - 1).setDepth(y - 0.5);
     this.placeExtras();
     if (this.label) this.label.setPosition(rx, ry - 27).setDepth(100000);

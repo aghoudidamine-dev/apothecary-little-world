@@ -223,6 +223,7 @@ input::placeholder { color: #6d5d84; }
   border: 2px solid var(--gold);
   color: #fff8e6;
   pointer-events: none;
+  white-space: pre;
 }
 
 #chat-log {

@@ -58,3 +58,38 @@ const hq = [{ x: Math.floor(ENTRY_SPAWN.x / TILE), y: Math.floor(ENTRY_SPAWN.y /
 while (hq.length) { const { x, y } = hq.pop(); for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x+dx, ny = y+dy; if (nx<0||ny<0||nx>=home.W||ny>=home.H) continue; const i = ny*home.W+nx; if (hseen[i]||home.blocked[i]) continue; hseen[i]=1; hq.push({x:nx,y:ny}); } }
 for (const [name, pt] of Object.entries({ WARDROBE_SPOT, DOOR_SPOT, TOWEL_SPOT, SINK_SPOT, ...ROOM_SPOTS, wake: WAKE_SPOT.maomao, wake2: WAKE_SPOT.jinshi, exit: BATH_EXIT.maomao, exit2: BATH_EXIT.jinshi })) assert.equal(hseen[Math.floor(pt.y / TILE) * home.W + Math.floor(pt.x / TILE)], 1, `home ${name} not reachable`);
 console.log('world checks: OK');
+
+// ---- palace hall: everything about the centre line really is centred ----
+import { buildInteriorMap, CENTER_X, ENTRY_SPAWN as P_SPAWN, DOOR_SPOT as P_DOOR } from '../src/world/interiorMap.js';
+import { PALACE_COURT } from '../src/world/interiorNpcs.js';
+const hall = buildInteriorMap();
+assert.equal(hall.W * TILE / 2, CENTER_X, 'hall centre column is not the middle of the hall');
+const centreOf = (o) => (o.tx + o.w / 2) * TILE;
+for (const f of ['p_throne', 'p_screen']) assert.equal(centreOf(hall.objects.find((o) => o.frame === f)), CENTER_X, `${f} is not centred`);
+assert.equal(P_DOOR.x, CENTER_X, 'hall door not centred');
+assert.equal(PALACE_COURT.find((n) => n.id === 'emperor').x, CENTER_X, 'the Emperor is not on the centre line');
+// every pillar / banner / vase / lantern / crane / burner has a mirror twin
+for (const frame of ['p_pillar', 'p_banner', 'p_vase', 'p_lantern', 'p_crane', 'p_ding']) {
+  const xs = hall.objects.filter((o) => o.frame === frame).map((o) => `${2 * CENTER_X - centreOf(o)},${o.ty}`);
+  const set = new Set(hall.objects.filter((o) => o.frame === frame).map((o) => `${centreOf(o)},${o.ty}`));
+  for (const k of xs) assert.ok(set.has(k), `${frame} at mirror ${k} has no twin`);
+}
+assert.equal(isBlockedBox(hall, P_SPAWN.x, P_SPAWN.y), false, 'hall spawn blocked');
+
+// ---- apothecary: spawn, door, grind spots and the cat's bed are reachable ----
+import { buildApothecaryMap, GRIND_SPOT, CAT_BED, ENTRY_SPAWN as A_SPAWN, DOOR_SPOT as A_DOOR } from '../src/world/apothecaryMap.js';
+import { TV_EXIT, TV_SEAT } from '../src/world/homeMap.js';
+import { APOTHECARY_DOOR, APOTHECARY_RETURN } from '../src/world/mapData.js';
+const apo = buildApothecaryMap();
+const flood = (m, s) => { const seen = new Uint8Array(m.W * m.H); const q = [[Math.floor(s.x / TILE), Math.floor((s.y - 1) / TILE)]]; seen[q[0][1] * m.W + q[0][0]] = 1;
+  while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= m.W || ny >= m.H) continue; const i = ny * m.W + nx; if (seen[i] || m.blocked[i]) continue; seen[i] = 1; q.push([nx, ny]); } }
+  return (p) => seen[Math.floor((p.y - 1) / TILE) * m.W + Math.floor(p.x / TILE)] === 1; };
+const apoReach = flood(apo, A_SPAWN);
+for (const [name, pt] of Object.entries({ A_DOOR, CAT_BED, grindM: GRIND_SPOT.maomao, grindJ: GRIND_SPOT.jinshi })) {
+  assert.equal(isBlockedBox(apo, pt.x, pt.y), false, `apothecary ${name} blocked`);
+  assert.ok(apoReach(pt), `apothecary ${name} unreachable`);
+}
+for (const [name, pt] of Object.entries({ APOTHECARY_DOOR, APOTHECARY_RETURN })) assert.equal(isBlockedBox(map, pt.x, pt.y), false, `${name} blocked`);
+for (const c of ['maomao', 'jinshi']) assert.equal(isBlockedBox(home, TV_EXIT[c].x, TV_EXIT[c].y), false, `home TV exit for ${c} blocked`);
+assert.ok(TV_SEAT.maomao.x < TV_SEAT.jinshi.x, 'TV seats');
+console.log('palace + apothecary checks: OK');

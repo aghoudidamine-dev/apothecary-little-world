@@ -22,8 +22,8 @@
 const MAX_PLAYERS = 2;
 const CHARACTERS = ["maomao", "jinshi"];
 const DIRS = ["down", "left", "right", "up"];
-const AREAS = ["outside", "palace", "home"];
-const POSES = ["stand", "bath", "sleep"];
+const AREAS = ["outside", "palace", "home", "apothecary"];
+const POSES = ["stand", "bath", "sleep", "tv", "grind"];
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no O/0/I/1 lookalikes
 const MAP_LIMIT = 4000;
 
@@ -164,13 +164,14 @@ function handle(ws: WebSocket, msg: Record<string, unknown>) {
       for (const other of room.players.values()) if (other.id !== p.id) send(other.socket, out);
       return;
     }
-    case "hug": {
+    case "hug":
+    case "dance": {
       const p = sockets.get(ws);
       if (!p) return;
       if (!["ask", "yes", "no", "end"].includes(msg.action as string)) return;
       const room = rooms.get(p.code);
       if (!room) return;
-      const out = { t: "hug", id: p.id, action: msg.action };
+      const out = { t: msg.t, id: p.id, action: msg.action };
       for (const other of room.players.values()) if (other.id !== p.id) send(other.socket, out);
       return;
     }

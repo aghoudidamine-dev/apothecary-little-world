@@ -1,6 +1,7 @@
 // The whole world as plain data (no Phaser, no canvas) so it is easy to test:
 // tile kinds, which tiles block movement, static objects and decoration.
 import { rng } from '../art/canvas.js';
+import { TOWNSFOLK } from './townsfolk.js';
 
 export const TILE = 16;
 export const W = 56; // tiles  (896 px)
@@ -15,6 +16,10 @@ export const PALACE_RETURN = { x: 28 * TILE, y: 15 * TILE };
 // Door of the west house (their shared home), on the dirt path just below it.
 export const HOME_DOOR = { x: 9 * TILE, y: 9 * TILE + 8 };
 export const HOME_RETURN = { x: 9 * TILE, y: 11 * TILE };
+
+// Door of the east house: Maomao's apothecary workshop.
+export const APOTHECARY_DOOR = { x: 47 * TILE, y: 9 * TILE + 8 };
+export const APOTHECARY_RETURN = { x: 47 * TILE, y: 11 * TILE };
 
 export const SPAWNS = {
   maomao: { x: 26 * TILE + 8, y: 16 * TILE + 14 },
@@ -98,7 +103,7 @@ export function buildMap() {
   // ---- buildings ----------------------------------------------------------
   add('palace', 20, 2, 16, 11);                  // sprite is 272px wide: 8px eaves each side
   add('house0', 6, 5, 6, 4);
-  add('house1', 44, 5, 6, 4);
+  add('apothecary_house', 44, 5, 6, 4);
   add('house2', 6, 28, 6, 4);
   add('house0', 44, 28, 6, 4);
 
@@ -113,7 +118,7 @@ export function buildMap() {
   [[18, 14], [37, 14], [18, 21], [37, 21], [25, 18], [30, 18], [25, 21], [30, 21]]
     .forEach(([x, y]) => add('lantern', x, y));
   // lanterns along the roads
-  [[10, 16], [45, 16], [26, 33], [29, 33], [14, 33], [41, 33], [38, 22]].forEach(([x, y]) => tryAdd('lantern', x, y));
+  [[10, 16], [45, 16], [26, 33], [29, 33], [14, 33], [41, 33]].forEach(([x, y]) => tryAdd('lantern', x, y));
   // cherry trees planted in the courtyard (a little grass patch under each)
   [[15, 16], [40, 16], [15, 20], [40, 20]].forEach(([x, y], i) => {
     fill(x - 1, y, x + 1, y, G.GRASS);
@@ -152,15 +157,13 @@ export function buildMap() {
     .forEach(([x, y]) => tryAdd('bush', x, y));
   [[13, 22], [4, 25], [12, 27], [6, 21]].forEach(([x, y]) => tryAdd('rock', x, y));
 
-  // ---- NPCs -----------------------------------------------------------------
-  const npcs = [
-    { id: 'guard', name: 'GUARD', tx: 23, ty: 13, dir: 'down' },
-    { id: 'servant', name: 'SERVANT', tx: 21, ty: 16, dir: 'right' },
-    { id: 'merchant', name: 'MERCHANT', tx: 30, ty: 27, dir: 'left' },
-    { id: 'gardener', name: 'GARDENER', tx: 47, ty: 22, dir: 'down' },
-    { id: 'villager', name: 'VILLAGER', tx: 11, ty: 19, dir: 'down' },
-  ];
-  npcs.forEach((n) => block(n.tx, n.ty, 1, 1));
+  // ---- the apothecary's yard: drying racks and potted herbs by the door ----
+  tryAdd('herbrack', 49, 9, 2, 1);
+  tryAdd('herbpots', 44, 9, 2, 1);
+
+  // NPCs live in townsfolk.js now (they move about); their start tiles are listed
+  // here only so the world check can prove each one starts somewhere reachable.
+  const npcs = TOWNSFOLK.map((n) => ({ id: n.id, tx: Math.floor(n.x / TILE), ty: Math.floor((n.y - 1) / TILE) }));
 
   // ---- decoration painted into the ground (no collision) --------------------
   const rand = rng(20240607);

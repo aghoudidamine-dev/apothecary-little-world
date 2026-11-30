@@ -15,6 +15,7 @@ class Dialogue {
   }
 
   open(name, spriteKey, lines) {
+    this.onClose = null;
     this.lines = lines;
     this.index = 0;
     this.isOpen = true;
@@ -50,6 +51,8 @@ class Dialogue {
     clearInterval(this.timer);
     this.isOpen = false;
     this.root.hidden = true;
+    const cb = this.onClose; this.onClose = null;
+    if (cb) cb();
   }
 }
 
